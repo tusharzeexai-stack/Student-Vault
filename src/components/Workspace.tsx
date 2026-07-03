@@ -162,19 +162,31 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
   useEffect(() => {
     const loadAllData = async () => {
       try {
-        const headers = await getAuthHeaders();
+        const { data: { session } } = await supabase.auth.getSession();
+        // If no valid session, skip backend call and use localStorage/defaults
+        if (!session?.access_token) {
+          console.log('No active session — loading from localStorage/defaults.');
+          return;
+        }
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        };
         const response = await fetch('/api/data', { headers });
         if (response.ok) {
           const data = await response.json();
-          setSubjects(data.subjects);
-          setNotes(data.notes);
-          setCertificates(data.certificates);
-          setCourses(data.courses);
-          setAssignments(data.assignments);
-          setActivities(data.activities);
-          setMarksheetRecords(data.marksheetRecords);
-          setPersonalDocuments(data.personalDocuments);
-          if (data.studyProgress && data.studyProgress.length > 0) {
+          if (data.subjects?.length) setSubjects(data.subjects);
+          if (data.notes?.length) {
+            setNotes(data.notes);
+            setSelectedNote(data.notes[0]);
+          }
+          if (data.certificates?.length) setCertificates(data.certificates);
+          if (data.courses?.length) setCourses(data.courses);
+          if (data.assignments?.length) setAssignments(data.assignments);
+          if (data.activities?.length) setActivities(data.activities);
+          if (data.marksheetRecords?.length) setMarksheetRecords(data.marksheetRecords);
+          if (data.personalDocuments?.length) setPersonalDocuments(data.personalDocuments);
+          if (data.studyProgress?.length) {
             const progress = data.studyProgress.map((p: any) => ({
               day: p.day,
               hours: Number(p.hours),
@@ -182,12 +194,9 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
             }));
             setStudyProgress(progress);
           }
-          if (data.profile) {
-            setCurrentUser(data.profile);
-          }
-          if (data.notes && data.notes.length > 0) {
-            setSelectedNote(data.notes[0]);
-          }
+          if (data.profile) setCurrentUser(data.profile);
+        } else {
+          console.warn('Backend returned', response.status, '— using local data.');
         }
       } catch (err) {
         console.error('Error loading vault data:', err);
@@ -196,6 +205,7 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
 
     loadAllData();
   }, []);
+
 
   // Persistence state loaders
   const [subjects, setSubjects] = useState<Subject[]>(() => {

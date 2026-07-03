@@ -15,15 +15,40 @@ app.use(express.json());
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-if (!supabaseUrl || !supabaseServiceKey) {
-  console.warn('Backend Supabase environment variables are missing. Database sync will fail.');
+let supabase: any;
+if (supabaseUrl && supabaseUrl.startsWith('http') && supabaseServiceKey) {
+  supabase = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: {
+      persistSession: false,
+    },
+  });
+} else {
+  console.warn('Backend Supabase environment variables are missing or invalid. Using offline mock client.');
+  supabase = {
+    from: () => ({
+      select: () => ({ 
+        eq: () => ({ 
+          order: () => ({ 
+            limit: () => Promise.resolve({ data: [] }),
+            single: () => Promise.resolve({ data: null, error: null })
+          }),
+          single: () => Promise.resolve({ data: null, error: null })
+        }), 
+        limit: () => Promise.resolve({ data: [] }), 
+        single: () => Promise.resolve({ data: null, error: null }) 
+      }),
+      insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: null }) }) }),
+      update: () => ({ eq: () => ({ eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: null }) }) }) }) }),
+      delete: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
+    }),
+    auth: {
+      getUser: () => Promise.resolve({ data: { user: null }, error: new Error('Supabase not configured') }),
+      admin: {
+        getUserById: () => Promise.resolve({ data: { user: null } }),
+      }
+    }
+  };
 }
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: {
-    persistSession: false,
-  },
-});
 
 // Initialize Gemini Client
 let aiInstance: GoogleGenAI | null = null;

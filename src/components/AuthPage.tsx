@@ -31,11 +31,13 @@ export default function AuthPage({ initialMode, onBackToHome, onAuthSuccess }: A
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccessMessage('');
 
     if (!email) {
       setError('Please enter your email address.');
@@ -84,7 +86,8 @@ export default function AuthPage({ initialMode, onBackToHome, onAuthSuccess }: A
             email: email,
           };
           localStorage.setItem('sv_user', JSON.stringify(userData));
-          onAuthSuccess(userData);
+          setSuccessMessage('Registration successful! Please log in below with your credentials.');
+          setMode('login');
         }
       }).catch(err => {
         setIsLoading(false);
@@ -159,6 +162,12 @@ export default function AuthPage({ initialMode, onBackToHome, onAuthSuccess }: A
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
+            {successMessage && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
+                {successMessage}
+              </div>
+            )}
+
             {error && (
               <div className="p-3.5 rounded-xl bg-red-50 text-red-600 text-xs font-medium border border-red-200">
                 {error}
@@ -301,26 +310,66 @@ export default function AuthPage({ initialMode, onBackToHome, onAuthSuccess }: A
             </div>
             <div className="grid grid-cols-2 gap-3">
               <button 
-                onClick={() => {
-                  setEmail('admin@studentvault.com');
-                  setPassword('adminpass');
-                  setName('Alex Chen');
-                  setSchool('Stanford University');
+                disabled={isLoading}
+                onClick={async () => {
+                  setError('');
+                  setIsLoading(true);
+                  const demoEmail = 'demo@studentvault.com';
+                  const demoPass = 'Demo@123456';
+                  const demoName = 'Alex Chen';
+                  const demoSchool = 'Stanford University';
+                  // Try login first
+                  const { data: loginData, error: loginErr } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPass });
+                  if (!loginErr && loginData?.user) {
+                    // Login succeeded
+                    const { data: profile } = await supabase.from('profiles').select('name, school').eq('id', loginData.user.id).single();
+                    const userData = { name: profile?.name || demoName, school: profile?.school || demoSchool, email: demoEmail };
+                    localStorage.setItem('sv_user', JSON.stringify(userData));
+                    setIsLoading(false);
+                    onAuthSuccess(userData);
+                    return;
+                  }
+                  // Login failed — try register
+                  const { data: regData, error: regErr } = await supabase.auth.signUp({ email: demoEmail, password: demoPass, options: { data: { name: demoName, school: demoSchool } } });
+                  if (regErr) { setError(regErr.message); setIsLoading(false); return; }
+                  // Use whatever user info we have (session may be null if email confirmation required)
+                  const userData = { name: demoName, school: demoSchool, email: demoEmail };
+                  localStorage.setItem('sv_user', JSON.stringify(userData));
+                  setIsLoading(false);
+                  onAuthSuccess(userData);
                 }}
-                className="py-2.5 px-4 rounded-xl border border-outline hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="py-2.5 px-4 rounded-xl border border-outline hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
-                <span>Demo Student</span>
+                <span>{isLoading ? '...' : 'Demo Student'}</span>
               </button>
               <button 
-                onClick={() => {
-                  setEmail('visitor@mit.edu');
-                  setPassword('visitorpass');
-                  setName('Taylor Smith');
-                  setSchool('Massachusetts Institute of Technology');
+                disabled={isLoading}
+                onClick={async () => {
+                  setError('');
+                  setIsLoading(true);
+                  const demoEmail = 'demo@mit.edu';
+                  const demoPass = 'Demo@123456';
+                  const demoName = 'Taylor Smith';
+                  const demoSchool = 'Massachusetts Institute of Technology';
+                  const { data: loginData, error: loginErr } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPass });
+                  if (!loginErr && loginData?.user) {
+                    const { data: profile } = await supabase.from('profiles').select('name, school').eq('id', loginData.user.id).single();
+                    const userData = { name: profile?.name || demoName, school: profile?.school || demoSchool, email: demoEmail };
+                    localStorage.setItem('sv_user', JSON.stringify(userData));
+                    setIsLoading(false);
+                    onAuthSuccess(userData);
+                    return;
+                  }
+                  const { data: regData, error: regErr } = await supabase.auth.signUp({ email: demoEmail, password: demoPass, options: { data: { name: demoName, school: demoSchool } } });
+                  if (regErr) { setError(regErr.message); setIsLoading(false); return; }
+                  const userData = { name: demoName, school: demoSchool, email: demoEmail };
+                  localStorage.setItem('sv_user', JSON.stringify(userData));
+                  setIsLoading(false);
+                  onAuthSuccess(userData);
                 }}
-                className="py-2.5 px-4 rounded-xl border border-outline hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="py-2.5 px-4 rounded-xl border border-outline hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
-                <span>Demo MIT</span>
+                <span>{isLoading ? '...' : 'Demo MIT'}</span>
               </button>
             </div>
           </div>
