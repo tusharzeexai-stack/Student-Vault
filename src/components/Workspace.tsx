@@ -31,8 +31,11 @@ import {
   Files,
   FileCheck,
   Lock,
-  Plus
+  Plus,
+  Menu,
+  ArrowLeft
 } from 'lucide-react';
+
 import { 
   BarChart, 
   Bar, 
@@ -287,6 +290,8 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
   const [selectedNote, setSelectedNote] = useState<Note | null>(INITIAL_NOTES[0] || null);
   const [isEditingNote, setIsEditingNote] = useState<boolean>(false);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+
 
   // Search input Ref
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -874,9 +879,16 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
           <div className="flex items-center gap-4 flex-1">
             {/* Mobile Sidebar Logo (when sidebar hidden) */}
             <div className="flex items-center gap-2 lg:hidden mr-2">
-              <GraduationCap className="text-primary w-6 h-6" />
+              <button 
+                onClick={() => setIsMobileMenuOpen(true)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer mr-1"
+              >
+                <Menu className="w-5.5 h-5.5" />
+              </button>
+              <GraduationCap className="text-primary w-6 h-6 shrink-0" />
               <span className="text-base font-bold text-primary truncate">Vault</span>
             </div>
+
 
             {/* Global Search Box (Ctrl + K) */}
             <div className="relative w-full max-w-lg group">
@@ -946,6 +958,137 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
             </div>
           </div>
         </header>
+
+        {/* Mobile Drawer Overlay Sidebar */}
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
+            ></div>
+            <div className="relative flex flex-col w-full max-w-[280px] bg-white h-full shadow-2xl p-5 border-r border-outline-variant animate-slide-in text-left">
+              <div className="flex items-center justify-between mb-6 px-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8.5 h-8.5 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <GraduationCap className="text-primary w-5.5 h-5.5" />
+                  </div>
+                  <span className="text-lg font-bold tracking-tight text-primary">Student Vault</span>
+                </div>
+                <button 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 text-on-surface-variant cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
+                <button 
+                  onClick={() => { setActiveTab('dashboard'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'dashboard' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <LayoutDashboard className="w-5 h-5" />
+                  <span className="text-sm">Dashboard</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('subjects'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'subjects' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <FolderClosed className="w-5 h-5" />
+                  <span className="text-sm">Subjects</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('notes'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'notes' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <FileText className="w-5 h-5" />
+                  <span className="text-sm">Notes</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('courses'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'courses' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <Calendar className="w-5 h-5" />
+                  <span className="text-sm">Courses</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('certificates'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'certificates' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <Award className="w-5 h-5" />
+                  <span className="text-sm">Certificates</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('achievements'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'achievements' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <UserCheck className="w-5 h-5" />
+                  <span className="text-sm">Achievements</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('assignments'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'assignments' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <CheckSquare className="w-5 h-5" />
+                  <span className="text-sm">Assignments</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('marksheet'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'marksheet' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <TrendingUp className="w-5 h-5" />
+                  <span className="text-sm">Marksheets & GPA</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('documents'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'documents' ? 'text-primary bg-primary-container/40 border-l-3 border-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <Files className="w-5 h-5" />
+                  <span className="text-sm">Personal Vault</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab('ai-assistant'); setActiveFolderId(null); setIsMobileMenuOpen(false); }}
+                  className={`w-full flex items-center gap-3 py-3 px-4 rounded-xl transition-all duration-300 text-left cursor-pointer ${activeTab === 'ai-assistant' ? 'text-secondary bg-secondary-container/40 border-l-3 border-secondary font-bold shadow-sm shadow-secondary/5' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100'}`}
+                >
+                  <Sparkles className="w-5 h-5 text-secondary animate-pulse" />
+                  <span className="text-sm">AI Assistant</span>
+                </button>
+              </nav>
+
+              <div className="mt-auto pt-5 border-t border-outline-variant flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 overflow-hidden shrink-0">
+                    <div className="w-full h-full bg-slate-200 text-primary flex items-center justify-center font-bold text-sm">
+                      {currentUser.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                  </div>
+                  <div className="overflow-hidden">
+                    <p className="text-sm font-bold text-on-surface truncate">{currentUser.name}</p>
+                    <p className="text-[10px] text-on-surface-variant truncate font-mono uppercase">{currentUser.school}</p>
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => { onLogout(); setIsMobileMenuOpen(false); }}
+                  className="flex items-center justify-center gap-2 py-2 px-3 w-full rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-on-surface-variant text-xs transition-colors cursor-pointer border border-outline-variant"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Back to Home</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
 
         {/* Mobile quick action tabs footer bar (Only visible on small devices) */}
         <div className="lg:hidden fixed bottom-0 left-0 w-full z-40 bg-white/95 backdrop-blur-glass border-t border-outline-variant flex justify-around py-3 px-2 shadow-2xl">
@@ -1317,7 +1460,7 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
 
           {/* TAB 3: NOTES DIRECTORY & EDITOR VIEW */}
           {activeTab === 'notes' && (
-            <div className="space-y-6 text-left animate-fade-in h-[calc(100vh-210px)] flex flex-col">
+            <div className="space-y-6 text-left animate-fade-in h-[calc(100vh-250px)] md:h-[calc(100vh-210px)] flex flex-col">
               <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                   <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">Notes Library</h1>
@@ -1347,7 +1490,7 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 flex-1 min-h-0 overflow-hidden">
                 
                 {/* Notes List (Left panel) */}
-                <div className="md:col-span-4 glass-card rounded-2xl flex flex-col min-h-0 border-outline-variant overflow-hidden">
+                <div className={`md:col-span-4 glass-card rounded-2xl flex flex-col min-h-0 border-outline-variant overflow-hidden ${selectedNote ? 'hidden md:flex' : 'flex'}`}>
                   <div className="p-4 border-b border-outline-variant">
                     <span className="text-[10px] font-mono text-on-surface-variant uppercase tracking-widest block mb-2">LECTURE FILES ({filteredNotes.length})</span>
                     <input 
@@ -1385,16 +1528,23 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
                 </div>
 
                 {/* Note Viewer/Editor Panel (Right panel) */}
-                <div className="md:col-span-8 glass-card rounded-2xl flex flex-col min-h-0 border-outline-variant overflow-hidden">
+                <div className={`md:col-span-8 glass-card rounded-2xl flex flex-col min-h-0 border-outline-variant overflow-hidden ${selectedNote ? 'flex' : 'hidden md:flex'}`}>
                   {selectedNote ? (
                     <div className="flex-1 flex flex-col min-h-0">
                       
                       {/* Panel Toolbar */}
                       <div className="p-4 bg-slate-50 border-b border-outline-variant flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => setSelectedNote(null)}
+                            className="md:hidden p-1.5 rounded-lg hover:bg-slate-100 text-on-surface-variant cursor-pointer mr-1"
+                          >
+                            <ArrowLeft className="w-4 h-4" />
+                          </button>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                             {subjects.find(s => s.id === selectedNote.subjectId)?.name || 'Unassigned'}
                           </span>
+
                           <span className="text-[10px] text-on-surface-variant/50">Last updated: {new Date(selectedNote.updatedAt).toLocaleDateString()}</span>
                         </div>
                         <div className="flex gap-2">
@@ -1776,7 +1926,8 @@ export default function Workspace({ onLogout }: WorkspaceProps) {
 
           {/* TAB 8: AI STUDY ASSISTANT TUTOR */}
           {activeTab === 'ai-assistant' && (
-            <div className="space-y-6 text-left animate-fade-in h-[calc(100vh-210px)] flex flex-col">
+            <div className="space-y-6 text-left animate-fade-in h-[calc(100vh-250px)] md:h-[calc(100vh-210px)] flex flex-col">
+
               <div className="shrink-0">
                 <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-secondary flex items-center gap-2">
                   <Sparkles className="w-7 h-7 text-secondary fill-current" />
