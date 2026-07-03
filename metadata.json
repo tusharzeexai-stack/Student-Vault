@@ -1,0 +1,6 @@
+{
+  "name": "Student Vault",
+  "description": "An academic excellence workspace and digital zen dashboard for high-achieving students, integrating notes, certificates, course tracking, and an AI Study Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
