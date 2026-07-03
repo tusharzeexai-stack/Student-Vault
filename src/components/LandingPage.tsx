@@ -47,16 +47,16 @@ export default function LandingPage({ onStart, onLogin }: LandingPageProps) {
           <a className="hover:text-primary transition-colors cursor-pointer" href="#about">About</a>
         </nav>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           <button 
             onClick={onLogin} 
-            className="px-5 py-2 rounded-full font-semibold text-xs tracking-wide border border-primary/20 text-primary hover:bg-primary/5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 md:px-5 md:py-2 rounded-full font-semibold text-[10px] md:text-xs tracking-wide border border-primary/20 text-primary hover:bg-primary/5 transition-colors cursor-pointer"
           >
             Login
           </button>
           <button 
             onClick={onStart} 
-            className="px-5 py-2 rounded-full font-semibold text-xs tracking-wide bg-primary text-on-primary glow-button font-bold cursor-pointer transition-all"
+            className="px-3 py-1.5 md:px-5 md:py-2 rounded-full font-semibold text-[10px] md:text-xs tracking-wide bg-primary text-on-primary glow-button font-bold cursor-pointer transition-all"
           >
             Get Started
           </button>
